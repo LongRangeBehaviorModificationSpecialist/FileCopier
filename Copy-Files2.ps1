@@ -651,7 +651,10 @@ try {
                                     $Overwrite = $true
                                     $Status    = "Overwritten"
                                     # Clears read-only/hidden/system so the overwrite can succeed
-                                    [IO.File]::SetAttributes($Target, [IO.FileAttributes]::Normal)
+                                    [IO.File]::SetAttributes(
+                                        $Target,
+                                        [IO.FileAttributes]::Normal
+                                    )
                                 }
                             }
                         }
