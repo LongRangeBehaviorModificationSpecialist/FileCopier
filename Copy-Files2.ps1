@@ -668,10 +668,7 @@ try {
                         if ($CopyAcl) {
                             try {
                                 if (
-                                    Copy-Security `
-                                        -From $File `
-                                        -To $Target `
-                                        -IsDir $false
+                                    Copy-Security -From $File -To $Target  -IsDir $false
                                 ) {
                                     $AclOk++
                                     $AclResult = "Full"
