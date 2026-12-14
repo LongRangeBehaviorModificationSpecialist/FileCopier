@@ -8,12 +8,16 @@ per-file conflict prompts, optional NTFS ACL copy, optional hash verification
 and a Csv log.
 
 Usage:
-    python copy_files.py [-s|--source] <source> [-d|--dest] <destination>[--skip-identical] [--copy-acl] [-v|--verify-hash] [-a|--hash-algorithm {md5,sha1,sha256,sha512}] [--csv <log folder>] [--csvf <log name>] [--no-log]
+    python copy_files.py [-s|--source] <source> [-d|--dest] <destination> \
+    [--skip-identical] [--copy-acl] [-v|--verify-hash] \
+    [-a|--hash-algorithm {md5,sha1,sha256,sha512}] [--csv <log folder>] \
+    [--csvf <log name>] [--no-log]
 
 Examples:
     python copy_files.py D:\Photos E:\Backup\Photos --copy-acl --verify-hash
 
-    python copy_files.py D:\Data E:\Backup\Data --verify-hash --hash-algorithm sha512 --log-path E:\Logs\data.csv
+    python copy_files.py D:\Data E:\Backup\Data --verify-hash --hash-algorithm \
+    sha512 --log-path E:\Logs\data.csv
 """
 from __future__ import annotations
 
@@ -422,7 +426,8 @@ def get_unique_path(path: str) -> str:
     """Rename a copied file if there is a name conflict.
 
     If `filename.txt` already exists in the destination path, then it will
-    be renamed to `filename (1).txt for the first unused name (or `filename (2).txt if `filename (1).txt` exists.)
+    be renamed to `filename (1).txt for the first unused name (or 
+    `filename (2).txt if `filename (1).txt` exists.)
 
     Args:
         path (str): File path.
