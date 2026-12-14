@@ -16,7 +16,7 @@
 .PARAMETER Source
     Alias: '-src'
 
-    Directory to copy.
+    Path to the directory or file to be copied.
 
     If the path contains spaces, wrap the full path with either single
     or double quotes (e.g. 'D:\Photo Vault')
