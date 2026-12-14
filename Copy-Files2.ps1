@@ -6,9 +6,12 @@
 .PARAMETER SourceType
     Alias: '-type'
 
-    File or Dir (default Dir).  File: Source is one file; Destination is
-    either an existing folder (original name kept) or the full target file
-    path (allows renaming).
+    Options: 'File' or 'Dir' (default).
+
+    'File' : The source is one file.
+
+    'Dir' : is either an existing folder (original name kept) or the full target
+    file path (allows renaming).
 
 .PARAMETER Source
     Alias: '-src'
@@ -16,7 +19,7 @@
     Directory to copy.
 
     If the path contains spaces, wrap the full path with either single
-    or double quotes (e.g. "D:\Photo Vault")
+    or double quotes (e.g. 'D:\Photo Vault')
 
 .PARAMETER Destination
     Alias: '-dest'
@@ -24,7 +27,7 @@
     Destination directory (created if it does not exist).
 
     If the path contains spaces, wrap the full path with either single
-    or double quotes (e.g. "E:\Photo Vault Backup")
+    or double quotes (e.g. 'E:\Photo Vault Backup')
 
 .PARAMETER SkipIdentical
     Silently skip conflicts where size and last-write time already match.
@@ -49,8 +52,8 @@
 
     Path where the Csv log file will be written.
 
-    Default: If no argument is provided, the log file will saved in
-    the directory from which the .ps1 script is run.
+    Default: If no argument is provided, the log file will saved in the
+    directory from which the .ps1 script is run.
 
 .PARAMETER LogFile
     Alias: '-logf'
@@ -65,7 +68,7 @@
     extension to the end of the filename.
 
     If the file name contains spaces, wrap the string with either single
-    or double quotes (e.g. "photos backup")
+    or double quotes (e.g. 'photos backup')
 
 .PARAMETER NoLog
     Do not write a Csv log.
@@ -77,13 +80,9 @@
     None.
 
 .EXAMPLE
-.\Copy-Files2.ps1 `
-[-Source|-src] D:\Photos `
-[-Destination|-dest] E:\Backup\Photos `
--CopyAcl `
-[-VerifyHash|-verify] `
-[-LogPath|-logp] E:\Logs `
-[-LogFile|-logf] photos
+    .\Copy-Files2.ps1 [-Source|-src] D:\Photos `
+        [-Destination|-dest] E:\Backup\Photos -CopyAcl [-VerifyHash|-verify] `
+        [-LogPath|-logp] E:\Logs [-LogFile|-logf] photos
 
     Copies all files from the 'D:\Photos' folder to the 'E:\Backup\Photos'
     folder, along with the ACL of each file.  Will verify the hash of
@@ -91,10 +90,8 @@
     'E:\Logs\<yyyy.MM.dd_HH.mm.ss>_photos.csv'.
 
 .EXAMPLE
-.\Copy-Files2.ps1 `
-[-Source|-src] D:\Photos `
-[-Destination|-dest] E:\Backup\Photos `
--NoLog
+    .\Copy-Files2.ps1 [-Source|-src] D:\Photos `
+        [-Destination|-dest] E:\Backup\Photos -NoLog
 
     Copies all files from the 'D:\Photos' folder to the 'E:\Backup\Photos'
     folder, the ACL data is skipped, the copied files are not hashed and no
@@ -109,29 +106,29 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet("File","Dir")]
-    [Alias("type")]
-    [string]$SourceType = "Dir",
+    [ValidateSet('File','Dir')]
+    [Alias('type')]
+    [string]$SourceType = 'Dir',
 
     [Parameter(Mandatory)]
-    [Alias("src")]
+    [Alias('src')]
     [string]$Source,
 
     [Parameter(Mandatory)]
-    [Alias("dest")]
+    [Alias('dest')]
     [string]$Destination,
 
-    [Alias("verify")]
+    [Alias('verify')]
     [switch]$VerifyHash,
 
-    [ValidateSet("MD5", "SHA1", "SHA256", "SHA512")]
-    [Alias("hash")]
-    [string]$HashAlgorithm = "SHA256",
+    [ValidateSet('MD5', 'SHA1', 'SHA256', 'SHA512')]
+    [Alias('hash')]
+    [string]$HashAlgorithm = 'SHA256',
 
-    [Alias("logp")]
+    [Alias('logp')]
     [string]$LogPath,
 
-    [Alias("logf")]
+    [Alias('logf')]
     [string]$LogFile,
 
     [switch]$SkipIdentical,
@@ -668,7 +665,7 @@ try {
                         if ($CopyAcl) {
                             try {
                                 if (
-                                    Copy-Security -From $File -To $Target  -IsDir $false
+                                    Copy-Security -From $File -To $Target -IsDir $false
                                 ) {
                                     $AclOk++
                                     $AclResult = "Full"
