@@ -1,5 +1,4 @@
-function Get-DateTime
-{
+function Get-DateTime {
     return (Get-Date).ToUniversalTime().ToString("yyyyMMdd HHmmss UTC")
 }
 
@@ -18,10 +17,8 @@ Write-Host "$(Get-DateTime)
 
     Last Updated 16-Nov-2026 by [@mikespon]." -ForegroundColor DarkYellow
 
-function Get-FolderHash
-{
-    param
-    (
+function Get-FolderHash {
+    param(
         [Parameter(Mandatory, Position=0)]
         [String]$Directory
     )
@@ -29,8 +26,7 @@ function Get-FolderHash
     $Files = Get-ChildItem $Directory -Recurse | Where-Object {-not $_.PSIsContainer}
 
     $AllBytes = New-Object System.Collections.Generic.List[byte]
-    foreach ($File in $Files)
-    {
+    foreach ($File in $Files) {
         $AllBytes.AddRange([System.IO.File]::ReadAllBytes($File.FullName))
         $AllBytes.AddRange([System.Text.Encoding]::UTF8.GetBytes($File.Name))
     }
@@ -44,16 +40,13 @@ function Get-FolderHash
 }
 
 
-function Copy-Files
-{
+function Copy-Files {
 <#
     .SYNOPSIS
-        Copies files from one directory to another using the Windows "robocopy" command.
-
-    .DESCRIPTION
         Copies files from one directory to another using the Windows "robocopy"
         command.
 
+    .DESCRIPTION
         Provide the path of the source directory [SOURCE_DIRECTORY] and the path
         of the destination directory [DESTINATION_DIRECTORY].
 
@@ -69,8 +62,7 @@ function Copy-Files
     .LINK
         https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy
 #>
-    param
-    (
+    param(
         [Parameter(Mandatory, Position=0)]
         [string]$SourceDirectory,
 
@@ -82,11 +74,11 @@ function Copy-Files
 }
 
 
-function Copy-FilesWithLog
-{
+function Copy-FilesWithLog {
 <#
     .SYNOPSIS
-        Copies files from one directory to another using the Windows "robocopy" command.
+        Copies files from one directory to another using the Windows 
+        "robocopy" command.
 
     .DESCRIPTION
         Copies files from one directory to another using the
@@ -115,8 +107,7 @@ function Copy-FilesWithLog
     .LINK
         https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy
 #>
-    param
-    (
+    param(
         [Parameter(Mandatory, Position=0)]
         [String]$SourceDirectory,
 
@@ -128,13 +119,11 @@ function Copy-FilesWithLog
     )
 
     # Test to see if the destination directory exists. If it does not exist, it will be created.
-    if (Test-Path $DestinationDirectory)
-    {
+    if (Test-Path $DestinationDirectory) {
         Write-Host "$(Get-DateTime) | Copying files into destination directory...`n" `
             -ForegroundColor DarkYellow
     }
-    else
-    {
+    else {
         # Create the destination directory if it does not already exist.
         New-Item -ItemType Directory -Path $DestinationDirectory | Out-Null
         Write-Host "$(Get-DateTime) | The destination directory does not exist. Creating it now..." `
@@ -150,16 +139,14 @@ function Copy-FilesWithLog
     $LogFolder = (Join-Path -Path (Split-Path $DestinationDirectory -Parent) -ChildPath "__COPY-LOGS")
 
     # Create the log directory if it does not exist.
-    if (-Not (Test-Path $($LogFolder)))
-    {
+    if (-Not (Test-Path $($LogFolder))) {
         New-Item -ItemType Directory -Path $LogFolder | Out-Null
         Write-Host "$(Get-DateTime) | The '__COPY-LOGS' directory does not exist. Creating it now..." `
             -ForegroundColor DarkYellow
         Write-Host "$(Get-DateTime) | '__COPY-LOGS' directory was created successfully" `
             -ForegroundColor DarkYellow
     }
-    else
-    {
+    else {
         Write-Host "$(Get-DateTime) | The '__COPY-LOGS' directory already exists. Moving on..." `
             -ForegroundColor DarkYellow
         Write-Host ("$(Get-DateTime) | The Log file will be saved to : " +
@@ -171,11 +158,11 @@ function Copy-FilesWithLog
 }
 
 
-function Copy-FilesWithLogAndHash
-{
+function Copy-FilesWithLogAndHash {
 <#
     .SYNOPSIS
-        Copies files from one directory to another using the Windows "robocopy" command.
+        Copies files from one directory to another using the Windows "robocopy"
+        command.
         Created by: [@mikespon]
         DLU: 2023-09-25
 
@@ -210,8 +197,7 @@ function Copy-FilesWithLogAndHash
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
 
-    function Get-SourceFolder
-    {
+    function Get-SourceFolder {
         [System.Reflection.Assembly]::LoadWithPartialName("System.Windows.Forms") | Out-Null
 
         # Select the folder dialog.
@@ -223,16 +209,14 @@ function Copy-FilesWithLogAndHash
         $PathSelect.ShowDialog()
 
         # If a folder was choosen (do not abort >> "-ne" for no exit).
-        if ($PathSelect.SelectedPath -ne "")
-        {
+        if ($PathSelect.SelectedPath -ne "") {
             $SelectedItem = $PathSelect.SelectedPath
             $TextBoxSource.Clear()
             $TextBoxSource.Paste($SelectedItem)
         }
     }
 
-    function Get-DestFolder
-    {
+    function Get-DestFolder {
         [System.Reflection.Assembly]::LoadWithPartialName("System.Windows.Forms") | Out-Null
 
         # Select the folder dialog.
@@ -244,8 +228,7 @@ function Copy-FilesWithLogAndHash
         $DestSelect.ShowDialog()
 
         # If a folder was choosen (do not abort >> "-ne" for no exit).
-        if ($DestSelect.SelectedPath -ne "")
-        {
+        if ($DestSelect.SelectedPath -ne "") {
             $SelectedItem = $DestSelect.SelectedPath
             $TextBoxDest.Clear()
             $TextBoxDest.Paste($SelectedItem)
@@ -326,9 +309,11 @@ function Copy-FilesWithLogAndHash
         $DestinationDirectory = $TextBoxDest.Text
 
         # Verify that both directories exist.
-        if (-Not (Test-Path -Path $SourceDirectory -PathType Container))
-        {
-            # If the source directory does not exit, show an error message and exit the script.
+        if (-Not (Test-Path -Path $SourceDirectory -PathType Container)) {
+            <#
+            If the source directory does not exit, show an error message 
+            and exit the script.
+            #>
             [System.Windows.Forms.MessageBox]::Show(
                 "The Source directory does not exist. " +
                 "Please check the directory name and try again.",
@@ -339,8 +324,7 @@ function Copy-FilesWithLogAndHash
             return
         }
 
-        if (-Not (Test-Path -Path $DestinationDirectory -PathType Container))
-        {
+        if (-Not (Test-Path -Path $DestinationDirectory -PathType Container)) {
             # If the destination directory does not exist, show a message.
             [System.Windows.Forms.MessageBox]::Show(
                 "The Destination directory does not exist. It will be created...",
@@ -355,16 +339,14 @@ function Copy-FilesWithLogAndHash
         $DesktopPath = [Environment]::GetFolderPath("Desktop")
         $LogDirectory = (Join-Path -Path $DesktopPath -ChildPath "HashCheckLogs")
 
-        if (-Not (Test-Path -Path $LogDirectory))
-        {
+        if (-Not (Test-Path -Path $LogDirectory)) {
             New-Item -Path $LogDirectory -ItemType Directory | Out-Null
-            Write-Host "$(Get-DateTime) | The log directory was not found. Creating it now..." `
+            Write-Host "$(Get-DateTime) | The log directory was not found.  Creating it now..." `
                 -ForegroundColor DarkYellow
             Write-Host "$(Get-DateTime) | The logs will be stored in the $LogDirectory folder" `
                 -ForegroundColor DarkYellow
         }
-        else
-        {
+        else {
             Write-Host "$(Get-DateTime) | The log directory already exists. Still working..." `
                 -ForegroundColor DarkYellow
         }
@@ -385,7 +367,10 @@ function Copy-FilesWithLogAndHash
         Get-ChildItem -LiteralPath $SourceRoot -File -Recurse | ForEach-Object {
             $SourceDirectoryFile = $_
 
-            # Keep the subfolder path (e.g. "docs\2023\report.pdf"), not just the file name.
+            <#
+            Keep the subfolder path (e.g. "docs\2023\report.pdf"), not just 
+            the file name.
+            #>
             $RelativePath = $SourceDirectoryFile.FullName.Substring( $SourceRoot.Length ).TrimStart("\")
             $DestinationDirectoryFile = Join-Path -Path $DestinationDirectory -ChildPath $RelativePath
 
@@ -394,8 +379,7 @@ function Copy-FilesWithLogAndHash
             # A missing copy is reported as unverified instead of throwing an error.
             $DestinationHash = $null
 
-            if (Test-Path -LiteralPath $DestinationDirectoryFile -PathType Leaf)
-            {
+            if (Test-Path -LiteralPath $DestinationDirectoryFile -PathType Leaf) {
                 $DestinationHash = (Get-FileHash -LiteralPath $DestinationDirectoryFile -Algorithm SHA1).Hash
             }
 
@@ -431,13 +415,11 @@ function Copy-FilesWithLogAndHash
             [System.Windows.Forms.MessageBoxIcon]::Question
         )
 
-        if ($ViewResults -eq 6)
-        {
+        if ($ViewResults -eq 6) {
             # Display the results in a GUI window if the user chooses "Yes".
             $Results | Out-GridView -Title "File Hash Verification Results"
         }
-        if ($ViewResults -eq 7)
-        {
+        if ($ViewResults -eq 7) {
             return
         }
     })
@@ -489,8 +471,7 @@ function Copy-FilesWithLogAndHash
 
 # =======================================
 
-function Copy-FilesAndVerify
-{
+function Copy-FilesAndVerify {
 <#
     .SYNOPSIS
         Function to recursively copy files and verify their hash values
@@ -519,8 +500,7 @@ function Copy-FilesAndVerify
     .LINK
         https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy
 #>
-    param
-    (
+    param(
         [Parameter(Mandatory, Position=0)]
         [string]$SourceDirectory,
 
@@ -528,16 +508,14 @@ function Copy-FilesAndVerify
         [string]$DestinationDirectory
     )
 
-    function Copy-Verify
-    {
+    function Copy-Verify {
         # Get a list of all files and subdirectories in the source directory.
         $Items = Get-ChildItem -Path $SourceDirectory -Recurse -Force
 
         # Initialize an array to store results.
         $Results = @()
 
-        foreach ($Item in $Items)
-        {
+        foreach ($Item in $Items) {
             # Calculate SHA-1 hash for the source file.
             $HashSource = Get-FileHash -Path $Item.FullName -Algorithm SHA1
 
@@ -552,36 +530,29 @@ function Copy-FilesAndVerify
                 -Force `
                 -Container:$True
 
-            if ($($Item).PSIsContainer)
-            {
+            if ($($Item).PSIsContainer) {
                 $HashDestination = 0
             }
-            elseif (Test-Path -Path $DestinationDirectoryFile)
-            {
+            elseif (Test-Path -Path $DestinationDirectoryFile) {
                 $HashDestination = Get-FileHash `
                     -Path $DestinationDirectoryFile `
                     -Algorithm SHA1
             }
-            else
-            {
+            else {
                 $HashDestination = $null
             }
 
             # Verifing the hash values of each folder.
-            if (-Not $HashDestination)
-            {
+            if (-Not $HashDestination) {
                 $Verified = "Destination file not found."
             }
-            elseif ($HashDestination -eq 0)
-            {
+            elseif ($HashDestination -eq 0) {
                 $Verified = "Is Directory."
             }
-            elseif ($HashSource.Hash -eq $HashDestination.Hash)
-            {
+            elseif ($HashSource.Hash -eq $HashDestination.Hash) {
                 $Verified = "Verified."
             }
-            else
-            {
+            else {
                 $Verified = "Hash mismatch."
             }
 
@@ -598,8 +569,10 @@ function Copy-FilesAndVerify
         return $Results
     }
 
-    # Perform the recursive copy and verification using the path variables passed
-    # as arguments when the function was called.
+    <#
+    Perform the recursive copy and verification using the path variables passed
+    as arguments when the function was called.
+    #>
     $Results = Copy-Verify `
         -SourcePath $SourceDirectory `
         -DestinationPath $DestinationDirectory
